@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mis gastos</title>
+<meta name="theme-color" content="#101418">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mis gastos">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact money tool — a newspaper graphics desk, not a toy
+   IDEA: a wall planner for the month, each day inked by what it cost
+   PICTURE: the month calendar itself, days tinted yellow by spend, payment tags on due dates
+   COLOUR and TYPE: white / ink #101418, one warm yellow #ffd84a, slate; red only for over budget; Manrope
+   LAYOUT: figure strip, then calendar beside the open day; stacks under 900px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#5b6672,#9aa5b1);--line:light-dark(#e3e7ec,#29313a);--card:light-dark(#f5f6f8,#171d23);--hl:#ffd84a;--red:light-dark(#c3301b,#ff7d69);--in:light-dark(#0f6e66,#62d9c8);--sl:light-dark(#334155,#c3ccd6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;padding:0 14px}
+button:focus-visible,input:focus-visible,select:focus-visible,.day:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px;width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px)}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+.sub{color:var(--mut);margin:6px 0 0}
+.nav{display:flex;gap:8px;align-items:center}
+.nav b{min-width:9.5em;text-align:center;font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0}
+.st{background:var(--card);border-radius:14px;padding:14px 16px}
+.st small{color:var(--mut);display:block;font-size:13px}
+.st strong{font-size:clamp(20px,2.4vw,28px);font-weight:800;white-space:nowrap}
+.st.key{background:var(--hl);color:#101418}.st.key small{color:#3d3a2a}
+.over strong{color:var(--red)}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;align-items:start}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow{font-size:13px;color:var(--mut);text-align:center;padding-bottom:2px}
+.day{position:relative;min-height:88px;border-radius:12px;border:1px solid var(--line);padding:6px 7px;display:flex;flex-direction:column;gap:3px;cursor:pointer;background:var(--bg);text-align:left}
+.day.out{visibility:hidden}
+.day .n{font-size:13px;font-weight:700}
+.day .amt{font-weight:800;font-size:15px;white-space:nowrap;margin-top:auto}
+.day.today .n{background:var(--ink);color:var(--bg);border-radius:6px;padding:0 6px;align-self:start}
+.day.sel{outline:3px solid var(--ink);outline-offset:-1px}
+.tag{font-size:11px;line-height:1.3;border-radius:5px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--sl);color:var(--sl)}
+.tag.in{border-color:var(--in);color:var(--in)}.tag.ok{opacity:.45;text-decoration:line-through}
+.moon{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--sl)}
+.panel{border:1px solid var(--line);border-radius:16px;padding:18px;position:sticky;top:14px}
+.panel h2{font-size:22px;margin:0;line-height:1.15}
+.list{list-style:none;margin:12px 0;padding:0}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.list .d{font-size:13px;color:var(--mut)}
+.list .m{font-weight:800;white-space:nowrap}
+.ic{min-height:36px;min-width:36px;padding:0;border-radius:8px}
+.sch{display:grid;grid-template-columns:minmax(0,1fr) 7.5em auto;gap:8px;align-items:center;margin:6px 0}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.quick button{min-height:38px;font-size:14px;padding:0 10px;background:var(--card);border-color:transparent}
+form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+form .full{grid-column:1/-1}
+label{font-size:13px;color:var(--mut);display:grid;gap:3px}
+.empty{color:var(--mut);font-size:15px;margin:10px 0}
+h3{font-size:18px;margin:34px 0 10px}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:11em minmax(0,1fr) 9.5em;gap:10px;align-items:center;font-size:14px}
+.track{height:12px;border-radius:6px;background:var(--card);overflow:hidden}
+.fill{height:100%;background:var(--hl)}
+.fill.red{background:var(--red)}
+.bar .v{text-align:right;white-space:nowrap}
+.yr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:150px}
+.yr button{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:stretch;padding:4px;border:0;background:none;gap:4px}
+.yr .col{background:var(--sl);border-radius:5px 5px 0 0;min-height:2px}
+.yr .on .col{background:var(--hl)}
+.yr span{font-size:12px;color:var(--mut);text-align:center}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.note{font-size:13px;color:var(--mut)}
+.banner{background:var(--card);border-left:4px solid var(--hl);padding:10px 14px;border-radius:8px;margin-top:14px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:9;max-width:92vw}
+.toast button{background:none;color:var(--hl);border:0;min-height:32px;font-weight:700}
+dialog{border:0;border-radius:16px;padding:22px;max-width:560px;width:94vw;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:900px){.main{grid-template-columns:1fr}.panel{position:static}}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.day{min-height:62px;padding:4px}.day .amt{font-size:12px}.tag{display:none}.day .dots{display:flex;gap:2px}.bar{grid-template-columns:7.5em minmax(0,1fr) 7em;font-size:13px}.nav b{min-width:7em;font-size:16px}form{grid-template-columns:1fr}}
+@media(min-width:601px){.day .dots{display:none}}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--sl)}.dot.in{background:var(--in)}
+@media(prefers-reduced-motion:no-preference){.fill,.yr .col{transition:width .4s,height .4s}}
+
+.pill{font-size:13px;border-radius:999px;padding:4px 10px;background:var(--card);color:var(--mut);white-space:nowrap}
+.pill.warn{background:var(--hl);color:#101418}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}
+.brand img{width:32px;height:32px;border-radius:8px}
+#login{max-width:420px;margin:12vh auto;padding:0 16px}
+#login form{grid-template-columns:1fr}
+#login .msg{min-height:1.5em;font-size:14px;margin:6px 0}
+.hide{display:none!important}
+
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+</style>
+</head>
+<body>
+<section id="login" class="hide">
+  <div class="brand"><img src="icon-192.png" alt=""> Mis gastos</div>
+  <h1 style="margin-top:18px">Entra a tu cuenta</h1>
+  <p class="sub">Tus gastos se guardan en tu propio Supabase y se sincronizan entre el celular y la laptop.</p>
+  <form id="lf" style="margin-top:18px">
+    <label>Correo<input id="le" type="email" autocomplete="email" required></label>
+    <label>Contraseña<input id="lp" type="password" autocomplete="current-password" minlength="6" required></label>
+    <p class="msg" id="lm" role="status"></p>
+    <button class="pri" type="submit">Entrar</button>
+    <button type="button" id="lsu">Crear cuenta (solo la primera vez)</button>
+  </form>
+</section>
+
+<div class="wrap hide" id="app">
+  <div class="top">
+    <div class="brand"><img src="icon-192.png" alt=""> Mis gastos</div>
+    <span class="pill" id="sync" role="status">…</span>
+  </div>
+  <header>
+    <div><h1 id="title">Mis gastos del mes</h1><p class="sub" id="subt">Toca un día para ver y anotar lo que gastaste.</p></div>
+    <div class="nav"><button id="prev" aria-label="Mes anterior">←</button><b id="mlabel"></b><button id="next" aria-label="Mes siguiente">→</button></div>
+  </header>
+  <div id="banner"></div>
+  <div class="stats" id="stats"></div>
+  <div class="main">
+    <section aria-label="Calendario">
+      <div class="cal" id="cal"></div>
+      <p class="note">Amarillo más intenso = día más caro. Punto en la esquina = cena fuera o delivery. Las etiquetas son tus pagos programados (tachadas cuando ya los marcaste).</p>
+    </section>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+  <h3>Presupuesto del mes por categoría</h3>
+  <div class="bars" id="bars"></div>
+  <h3 id="yrt">Consumo por mes</h3>
+  <div class="yr" id="yr"></div>
+  <div class="tools">
+    <button id="cfgb">Ajustar presupuesto y precios</button>
+    <button id="copy">Copiar mes para Excel</button>
+    <button id="csv">Descargar respaldo (CSV)</button>
+    <button id="todayb">Ir a hoy</button>
+    <button id="out">Cerrar sesión</button>
+  </div>
+  <p class="note">"Copiar mes para Excel" copia los movimientos con las columnas de la hoja Registro (Fecha, Categoría, Descripción, Medio, Monto): pégalos en la primera fila libre. Los pagos programados vienen de tu situación a diciembre 2026; los montos futuros de tarjetas son estimados.</p>
+</div>
+<dialog id="dlg"><form method="dialog" id="cfgf" style="display:block"></form></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
